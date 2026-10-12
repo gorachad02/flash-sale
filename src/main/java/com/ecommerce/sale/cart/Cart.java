@@ -34,4 +34,9 @@ record Cart(
                         timestamp,
                         expiry);
     }
+
+    public Cart updateQuanity (Integer newQuantity){
+        return new Cart(this.id, this.flashSaleId, this.productSku, this.userId, this.quantity + newQuantity, this.timestamp, this.expiry);
+    }
+
 }

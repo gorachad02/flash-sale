@@ -76,6 +76,17 @@ class CartService implements CartApi {
         if (request.quantity() > saleSnap.orderLimit().value())
             throw new CartLimitExceedException("Cart limit exceeds for request");
 
+        var savedCart = cartRepository.findByFlashSaleIdAndUserId(request.flashSaleId(), userContext.getCurrentUserId());
+
+        if (savedCart.isPresent()){
+            var updatedCart = savedCart.get().updateQuanity(request.quantity());
+
+            if (updatedCart.quantity() > saleSnap.orderLimit().value())
+                throw new CartLimitExceedException("Cart "+ updatedCart.id() + " exceeds maximum allowed orders for flashSale " + saleSnap.saleId());
+
+            return toCartResponse(cartRepository.save(updatedCart));
+        }
+
         if (request.quantity() > (inventorySnap.total().value() - inventorySnap.sold().value() - activeCartCount(saleSnap.saleId())))
             throw new CartException("Insufficient stock for incoming cart request");
 
