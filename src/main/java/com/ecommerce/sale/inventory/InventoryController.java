@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/flashsale")
+@RequestMapping("/api/v1/inventory")
 class InventoryController {
 
     private final InventoryApi inventoryApi;
