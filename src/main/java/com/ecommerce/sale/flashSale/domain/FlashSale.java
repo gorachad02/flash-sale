@@ -92,7 +92,7 @@ public final class FlashSale extends AbstractAggregateRoot<FlashSale> {
         this.salePricePerUnit = pricePerUnit;
         this.updatedAt = Instant.now();
 
-        registerEvent(new FlashSaleUpdatedEvent(getId().value(), totalQuantity, Instant.now()));
+        registerEvent(FlashSaleUpdatedEvent.create(this));
     }
 
     public void goLive() {
@@ -102,6 +102,7 @@ public final class FlashSale extends AbstractAggregateRoot<FlashSale> {
         this.status = FlashSaleStatus.ACTIVE;
         this.updatedAt = Instant.now();
         registerEvent(FlashSaleLiveEvent.create(this));
+        registerEvent(FlashSaleUpdatedEvent.create(this));
     }
 
     public void publish() {
