@@ -1,11 +1,11 @@
 package com.ecommerce.sale.orders;
 
 
+import com.ecommerce.sale.common.UserContext;
 import com.ecommerce.sale.orders.dto.OrderResponse;
 import com.ecommerce.sale.orders.dto.OrderResult;
 import com.ecommerce.sale.common.vo.UserId;
 import jakarta.validation.constraints.NotNull;
-import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,9 +20,11 @@ import org.springframework.web.bind.annotation.RestController;
 class OrderController {
 
     private final OrderService orderService;
+    private final UserContext userContext;
 
-    OrderController(OrderService orderService) {
+    OrderController(OrderService orderService, UserContext userContext) {
         this.orderService = orderService;
+        this.userContext = userContext;
     }
 
     @GetMapping("order/{orderId}")
@@ -31,10 +33,10 @@ class OrderController {
         return orderService.getOrderDetails(orderId);
     }
 
-    @PostMapping("/{flashSaleId}/user/{userId}/order")
+    @PostMapping("/order/{flashSaleId}")
     @ResponseStatus(HttpStatus.CREATED)
-    public OrderResponse placeOrder(@PathVariable Long flashSaleId, @PathVariable UUID userId) {
-        return orderService.placeOrder(flashSaleId, new UserId(userId));
+    public OrderResponse placeOrder(@PathVariable Long flashSaleId) {
+        return orderService.placeOrder(flashSaleId, new UserId(userContext.getCurrentUserId()));
     }
 
     @PutMapping("order/{orderId}/cancel")

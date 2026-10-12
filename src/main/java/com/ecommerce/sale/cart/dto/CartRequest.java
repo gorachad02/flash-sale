@@ -11,8 +11,6 @@ public record CartRequest(
         @NotNull @Positive
         Long productSku,
 
-        @NotNull UUID userId,
-
         @NotNull @Positive
         Integer quantity
 ) {

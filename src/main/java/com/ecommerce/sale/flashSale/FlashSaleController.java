@@ -34,7 +34,7 @@ class FlashSaleController {
 
     @GetMapping("/{id}")
     @ResponseStatus(value = HttpStatus.OK)
-    public FlashSaleResponse getFlashSaleItem(@PathVariable long id) {
+    public FlashSaleResponse getFlashSale(@PathVariable long id) {
         return saleService.viewFlashSale(id);
     }
 

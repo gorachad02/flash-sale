@@ -10,6 +10,7 @@ import com.ecommerce.sale.cart.dto.CartResponse;
 import com.ecommerce.sale.cart.exceptions.CartException;
 import com.ecommerce.sale.cart.exceptions.CartExpiredException;
 import com.ecommerce.sale.cart.exceptions.CartLimitExceedException;
+import com.ecommerce.sale.common.UserContext;
 import com.ecommerce.sale.common.vo.ProductSku;
 import com.ecommerce.sale.common.vo.Quantity;
 import com.ecommerce.sale.common.vo.UserId;
@@ -32,11 +33,13 @@ class CartService implements CartApi {
     private final CartRepository cartRepository;
     private final InventoryApi inventoryApi;
     private final SaleApi saleApi;
+    private final UserContext userContext;
 
-    public CartService(CartRepository cartRepository, InventoryApi inventoryApi, SaleApi saleApi) {
+    public CartService(CartRepository cartRepository, InventoryApi inventoryApi, SaleApi saleApi, UserContext userContext) {
         this.cartRepository = cartRepository;
         this.inventoryApi = inventoryApi;
         this.saleApi = saleApi;
+        this.userContext = userContext;
     }
 
     CartResponse findCart(Long cartId){
@@ -77,10 +80,10 @@ class CartService implements CartApi {
             throw new CartException("Insufficient stock for incoming cart request");
 
         var cart = Cart.create(saleSnap.saleId(),
-                                      request.productSku(),
-                                      request.userId(),
-                                      request.quantity(),
-                                      Instant.now(),
+                               request.productSku(),
+                               userContext.getCurrentUserId(),
+                               request.quantity(),
+                               Instant.now(),
                                CART_TTL_MINUTES);
 
         return toCartResponse(cartRepository.save(cart));
@@ -115,8 +118,8 @@ class CartService implements CartApi {
     }
 
     private static CartResponse toCartResponse(Cart cart) {
-        return new CartResponse(cart.id(), 
-                cart.flashSaleId(),
+        return new CartResponse(cart.id(),
+                                cart.flashSaleId(),
                                 cart.productSku(),
                                 cart.userId(),
                                 cart.quantity(),
