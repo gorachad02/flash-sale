@@ -60,6 +60,7 @@ class SecurityConfig {
                            .requestMatchers(HttpMethod.GET,"/api/v1/flashsale/**").permitAll()
                            .requestMatchers(HttpMethod.GET,endpoints).authenticated()
                            .requestMatchers(HttpMethod.POST,endpoints).authenticated()
+                           .requestMatchers(HttpMethod.POST,"/api/v1/payment/**").authenticated()
                            .anyRequest().hasAuthority("ROLE_ADMIN"))
                    .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))
                 .build();

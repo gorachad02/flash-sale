@@ -1,6 +1,7 @@
 package com.ecommerce.sale.common;
 
 import com.ecommerce.sale.common.exceptions.InvalidConstraintException;
+import org.jspecify.annotations.Nullable;
 
 public class Validator {
 
@@ -8,7 +9,7 @@ public class Validator {
         if (obj == null) throw new NullPointerException(obj.getClass().getSimpleName() + " can not be null");
     }
 
-    public static void nullCheck(String field, Object value){
+    public static void nullCheck(String field, @Nullable Object value){
         if (value == null)
             throw error(field + " cannot be null");
     }

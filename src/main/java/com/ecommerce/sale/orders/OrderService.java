@@ -3,6 +3,8 @@ package com.ecommerce.sale.orders;
 import static com.ecommerce.sale.orders.OrderCacheManager.toOrderResponse;
 import static com.ecommerce.sale.orders.domain.OrderNotFoundException.orderNotFound;
 
+import com.ecommerce.sale.cart.api.CartApi;
+import com.ecommerce.sale.common.vo.UserId;
 import com.ecommerce.sale.flashSale.api.SaleApi;
 import com.ecommerce.sale.orders.domain.Order;
 import com.ecommerce.sale.orders.domain.OrderId;
@@ -11,17 +13,13 @@ import com.ecommerce.sale.orders.domain.events.OrderSuccessfulEvent;
 import com.ecommerce.sale.orders.dto.OrderResponse;
 import com.ecommerce.sale.orders.dto.OrderResult;
 import com.ecommerce.sale.orders.dto.OrderResult.Accepted;
-import com.ecommerce.sale.cart.api.CartApi;
-import com.ecommerce.sale.common.events.PaymentFailureEvent;
-import com.ecommerce.sale.common.events.PaymentStatus;
-import com.ecommerce.sale.common.events.SuccessfulPaymentEvent;
-import com.ecommerce.sale.common.vo.UserId;
+import com.ecommerce.sale.payment.events.PaymentEvent;
+import com.ecommerce.sale.payment.events.PaymentStatus;
 import java.time.Instant;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.modulith.events.ApplicationModuleListener;
-import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -63,44 +61,30 @@ class OrderService {
 
     
     @ApplicationModuleListener
-    public void successfulPayment(SuccessfulPaymentEvent paymentEvent) {
+    public void successfulPayment(PaymentEvent event) {
 
-        var orderId = new OrderId(paymentEvent.orderId());
-
-        if (paymentEvent.paymentStatus() != PaymentStatus.SUCCESSFUL) {
-            return;
-        }
+        var orderId = new OrderId(event.orderId());
 
         Order order = orderRepository.findById(orderId)
                                      .orElseThrow(() -> orderNotFound("order id", orderId.value()));
 
-        order.confirmOrder();
-        orderRepository.save(order);
-        eventPublisher.publishEvent(new OrderSuccessfulEvent(order.getId().value(),
-                                                             order.getUserId(),
-                                                             order.getFlashSaleId(),
-                                                             Instant.now(),
-                                                             order.getQuantity(),
-                                                             order.getFinalPrice(),
-                                                             "Order successful"));
-
-    }
-
-    @ApplicationModuleListener
-    public void cancelForPaymentFailure(PaymentFailureEvent paymentEvent) {
-
-        var orderId = new OrderId(paymentEvent.orderId());
-
-        Order order = orderRepository.findById(orderId).orElseThrow(() -> orderNotFound(
-                "order id", orderId.value()));
-
-        if (paymentEvent.paymentStatus() == PaymentStatus.EXPIRED)
-            order.expire();
-        else
+        if (event.status() == PaymentStatus.SUCCESSFUL){
+            order.confirmOrder();
+            orderRepository.save(order);
+            eventPublisher.publishEvent(new OrderSuccessfulEvent(order.getId().value(),
+                                                                 order.getUserId(),
+                                                                 order.getFlashSaleId(),
+                                                                 Instant.now(),
+                                                                 order.getQuantity(),
+                                                                 order.getFinalPrice(),
+                                                                 "Order successful"));
+        } else {
             order.cancel();
+            orderRepository.save(order);
+            log.info("Cancelling order {} reason payment {}", event.orderId(), event.status().name());
+            eventPublisher.publishEvent(OrderCancelledEvent.create((orderId.value())));
+        }
 
-        orderRepository.save(order);
-        eventPublisher.publishEvent(OrderCancelledEvent.create((orderId.value())));
     }
 
     OrderResult cancelOrder(long orderId) {

@@ -49,3 +49,12 @@ services:
       KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
     ports:
       - "8080:8080"
+
+  wiremock:
+    image: wiremock/wiremock:3.13.2-alpine
+    container_name: payment-mock-server
+    ports:
+      - "8090:8080"
+    volumes:
+      - ./payment-service-mock/mappings:/home/wiremock/mappings:ro
+    restart: unless-stopped

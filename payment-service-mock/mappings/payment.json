@@ -1,0 +1,41 @@
+{
+    "request": {
+        "method": "POST",
+        "urlPath": "/payments",
+        "headers": {
+            "Content-Type": {
+                "contains": "application/json"
+            }
+        },
+        "bodyPatterns": [
+            { "matchesJsonPath": "$.idempotencyKey" },
+            { "matchesJsonPath": "$.userId" },
+            { "matchesJsonPath": "$.orderId" },
+            { "matchesJsonPath": "$.saleId" },
+            { "matchesJsonPath": "$.amount" },
+            { "matchesJsonPath": "$.timestamp" }
+        ]
+    },
+
+    "response": {
+        "status": 200,
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "jsonBody": {
+            "paymentId": "{{randomValue type='UUID'}}",
+            "userId": "{{jsonPath request.body '$.userId'}}",
+            "orderId" : "{{jsonPath request.body '$.orderId'}}",
+            "saleId" : "{{jsonPath request.body '$.saleId'}}",
+            "amount": "{{jsonPath request.body '$.amount'}}",
+            "status": "SUCCESSFUL",
+            "timestamp": "{{now}}"
+        },
+        "fixedDelayMilliseconds": 2000,
+        "delayDistribution": {
+            "type": "uniform",
+            "lower": 2000,
+            "upper": 5000
+        }
+    }
+}
