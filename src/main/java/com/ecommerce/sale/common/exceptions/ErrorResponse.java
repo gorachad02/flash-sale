@@ -7,7 +7,7 @@ import java.util.Collections;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 
-@JsonInclude(Include.NON_NULL)
+@JsonInclude(Include.NON_EMPTY)
 public record ErrorResponse(Instant timestamp,
                             int status,
                             String error,

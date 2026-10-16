@@ -1,5 +1,9 @@
 package com.ecommerce.sale.common.exceptions;
 
+import com.ecommerce.sale.cart.exceptions.CartExpiredException;
+import com.ecommerce.sale.cart.exceptions.CartLimitExceedException;
+import com.ecommerce.sale.payment.exceptions.DuplicateIdempotencyKeyException;
+import com.ecommerce.sale.payment.exceptions.PaymentException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.HashMap;
 import java.util.Map;
@@ -17,12 +21,12 @@ public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleResourceNotFoundException(ResourceNotFoundException exception, HttpServletRequest request){
+    public ResponseEntity<ErrorResponse> handleResourceNotFoundException(HttpServletRequest request){
 
         var errorResponse = ErrorResponse.of(
-                HttpStatus.BAD_REQUEST,
-                "Requested resource not found",
-                exception.getLocalizedMessage(),
+                HttpStatus.NOT_FOUND,
+                "RESOURCE_NOT_FOUND",
+                "Requested resource was not found",
                 request.getRequestURI()
         );
 
@@ -59,13 +63,51 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(errorResponse);
     }
 
-    @ExceptionHandler(DomainException.class)
-    public ResponseEntity<ErrorResponse> handleDomainExceptions(DomainException exception, HttpServletRequest request){
+    @ExceptionHandler(CartLimitExceedException.class)
+    public ResponseEntity<ErrorResponse> handleCartLimitExceedException(HttpServletRequest request){
 
         var errorResponse = ErrorResponse.of(
                 HttpStatus.CONFLICT,
-                "Invalid domain state",
-                exception.getLocalizedMessage(),
+                "CART_LIMIT_EXCEEDED",
+                "Cart limit exceeds from the set limit.",
+                request.getRequestURI()
+        );
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
+    }
+
+    @ExceptionHandler(CartExpiredException.class)
+    public ResponseEntity<ErrorResponse> handleCartExpiredException(HttpServletRequest request){
+        var errorResponse = ErrorResponse.of(
+                HttpStatus.CONFLICT,
+                "CART_EXPIRED",
+                "Cart expired",
+                request.getRequestURI()
+        );
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
+    }
+
+    @ExceptionHandler(DuplicateIdempotencyKeyException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateIdempotencyKeyException(HttpServletRequest request){
+
+        var errorResponse = ErrorResponse.of(
+                HttpStatus.CONFLICT,
+                "IDEMPOTENCY_KEY_CONFLICT",
+                "This idempotency key has already been used for a different request.",
+                request.getRequestURI()
+        );
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
+    }
+
+    @ExceptionHandler(PaymentException.class)
+    public ResponseEntity<ErrorResponse> handlePaymentException(PaymentException exception,HttpServletRequest request){
+
+        var errorResponse = ErrorResponse.of(
+                HttpStatus.BAD_GATEWAY,
+                "PAYMENT_ERROR",
+                exception.getMessage(),
                 request.getRequestURI()
         );
 
@@ -73,14 +115,13 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> handleGlobalExceptions(Exception exception, HttpServletRequest request){
+    public ResponseEntity<ErrorResponse> handleGlobalExceptions(HttpServletRequest request){
         var errorResponse = ErrorResponse.of(
                 HttpStatus.INTERNAL_SERVER_ERROR,
+                "INTERNAL_SERVER_ERROR",
                 "An unexpected error occurred.",
-                exception.getLocalizedMessage(),
                 request.getRequestURI()
         );
-        log.error("An unexpected error occurred :", exception);
         return ResponseEntity.internalServerError().body(errorResponse);
     }
 

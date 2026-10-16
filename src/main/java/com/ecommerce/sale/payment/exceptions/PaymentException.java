@@ -1,4 +1,4 @@
-package com.ecommerce.sale.payment;
+package com.ecommerce.sale.payment.exceptions;
 
 import com.ecommerce.sale.common.exceptions.DomainException;
 

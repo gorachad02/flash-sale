@@ -1,5 +1,6 @@
 package com.ecommerce.sale.payment;
 
+import com.ecommerce.sale.payment.exceptions.DuplicateIdempotencyKeyException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HexFormat;
@@ -31,7 +32,7 @@ class IdempotencyKeyManager {
         String hashKey = genHashKey(userId, flashSaleId);
         String existingIdempotencyKey = getIdempotencyKey(hashKey);
         if (existingIdempotencyKey != null && !existingIdempotencyKey.isBlank())
-            return existingIdempotencyKey;
+            throw new DuplicateIdempotencyKeyException("Idempotency key already exists");
 
         String idempotencyKey = UUID.randomUUID().toString();
         keyStore.opsForValue().set(genHashKey(userId, flashSaleId), idempotencyKey );

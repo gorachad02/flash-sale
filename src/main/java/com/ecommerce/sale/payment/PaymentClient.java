@@ -1,5 +1,6 @@
 package com.ecommerce.sale.payment;
 
+import com.ecommerce.sale.payment.exceptions.PaymentException;
 import java.net.http.HttpClient;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Value;
