@@ -37,6 +37,6 @@ class InventoryTest {
         inventoryCounter.confirmedPurchase(inventoryId, new Quantity(20));
         var count = inventoryCounter.getSoldCount(inventoryId);
 
-        assertThat(0).isEqualTo(count.value());
+        assertThat(20).isEqualTo(count.value());
     }
 }

@@ -11,6 +11,7 @@ import com.ecommerce.sale.common.vo.ProductSku;
 import com.ecommerce.sale.common.vo.Quantity;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -51,8 +52,9 @@ class InventoryCacheManagerTest {
     }
 
     @Test
-    void getInventoryTest() {
+    void getInventoryTest() throws InterruptedException {
         var inventory = inventoryCache.getInventory(new InventoryId(6549464894149893L)).get();
+        TimeUnit.SECONDS.sleep(2);
         var inventoryCached = cacheManager.getCache("inventoryCache").get(6549464894149893L, Inventory.class);
 
         assertThat(inventory).isNotNull();

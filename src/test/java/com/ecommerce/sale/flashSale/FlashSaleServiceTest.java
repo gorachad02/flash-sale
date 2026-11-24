@@ -18,6 +18,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -73,11 +74,11 @@ class FlashSaleServiceTest {
     }
 
     @Test
-    void testResponseCache(){
+    void testResponseCache() throws InterruptedException {
 
         var flashSaleResponse = flashSaleService.viewFlashSale(6549464894149893L);
-        flashSaleService.viewFlashSale(6549464894149893L);
 
+        TimeUnit.SECONDS.sleep(2);
         var flashSaleResponseCache = cacheManager.getCache("flash_sale_response")
                                        .get(flashSaleResponse.flashSaleId(), FlashSaleResponse.class);
 

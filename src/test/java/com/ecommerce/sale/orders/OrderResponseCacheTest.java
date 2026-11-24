@@ -14,6 +14,7 @@ import com.ecommerce.sale.common.vo.UserId;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -55,9 +56,10 @@ class OrderResponseCacheTest {
 
 
     @Test
-    void cacheTest() {
-        orderCache.findByOrderId(6549464894149893L).get();
+    void cacheTest() throws InterruptedException {
         var orderResponse = orderCache.findByOrderId(6549464894149893L).get();
+
+        TimeUnit.SECONDS.sleep(2);
         var cachedResponse = cacheManager.getCache("orderResponse").get(6549464894149893L, OrderResponse.class);
 
         assertThat(cachedResponse).isNotNull();
