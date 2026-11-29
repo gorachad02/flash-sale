@@ -2,13 +2,14 @@ package com.ecommerce.sale.flashSale.domain;
 
 import static com.ecommerce.sale.common.Validator.nullCheck;
 
+import com.ecommerce.sale.common.exceptions.DomainException;
+import com.ecommerce.sale.common.vo.Money;
+import com.ecommerce.sale.common.vo.ProductSku;
+import com.ecommerce.sale.common.vo.Quantity;
 import com.ecommerce.sale.flashSale.domain.events.FlashSaleClosedEvent;
 import com.ecommerce.sale.flashSale.domain.events.FlashSaleCreatedEvent;
 import com.ecommerce.sale.flashSale.domain.events.FlashSaleLiveEvent;
 import com.ecommerce.sale.flashSale.domain.events.FlashSaleUpdatedEvent;
-import com.ecommerce.sale.common.vo.Money;
-import com.ecommerce.sale.common.vo.ProductSku;
-import com.ecommerce.sale.common.vo.Quantity;
 import java.time.Instant;
 import java.util.Objects;
 import org.springframework.data.annotation.Id;
@@ -97,7 +98,7 @@ public final class FlashSale extends AbstractAggregateRoot<FlashSale> {
 
     public void goLive() {
         if (this.status != FlashSaleStatus.SCHEDULED)
-            throw new IllegalStateException("Only scheduled product is eligible for going live");
+            throw new DomainException("Only scheduled product is eligible for going live");
 
         this.status = FlashSaleStatus.ACTIVE;
         this.updatedAt = Instant.now();
@@ -112,7 +113,7 @@ public final class FlashSale extends AbstractAggregateRoot<FlashSale> {
 
     public void closeFlashSale() {
         if (this.status != FlashSaleStatus.ACTIVE)
-            throw new IllegalStateException("Only currently active flash sales can be closed");
+            throw new DomainException("Only currently active flash sales can be closed");
 
         this.status = FlashSaleStatus.CLOSED;
         this.updatedAt = Instant.now();

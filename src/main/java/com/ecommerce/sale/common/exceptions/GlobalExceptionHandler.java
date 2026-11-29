@@ -21,7 +21,9 @@ public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleResourceNotFoundException(HttpServletRequest request){
+    public ResponseEntity<ErrorResponse> handleResourceNotFoundException( ResourceNotFoundException exception ,HttpServletRequest request){
+
+        log.warn("Resource not found {}", exception.getMessage());
 
         var errorResponse = ErrorResponse.of(
                 HttpStatus.NOT_FOUND,
@@ -114,8 +116,23 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
     }
 
+    @ExceptionHandler(DomainException.class)
+    public ResponseEntity<ErrorResponse> handleDomainExceptions( DomainException exception, HttpServletRequest request){
+
+        var errorResponse = ErrorResponse.of(
+                HttpStatus.BAD_REQUEST,
+                "VALIDATION_FAILED",
+                exception.getMessage(),
+                request.getRequestURI()
+        );
+        return ResponseEntity.badRequest().body(errorResponse);
+    }
+
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> handleGlobalExceptions(HttpServletRequest request){
+    public ResponseEntity<ErrorResponse> handleGlobalExceptions( Exception exception, HttpServletRequest request){
+
+        log.error("Unhandled exception at {}", request.getRequestURI(), exception);
+
         var errorResponse = ErrorResponse.of(
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "INTERNAL_SERVER_ERROR",

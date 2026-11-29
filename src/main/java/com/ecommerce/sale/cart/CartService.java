@@ -11,6 +11,7 @@ import com.ecommerce.sale.cart.exceptions.CartException;
 import com.ecommerce.sale.cart.exceptions.CartExpiredException;
 import com.ecommerce.sale.cart.exceptions.CartLimitExceedException;
 import com.ecommerce.sale.common.UserContext;
+import com.ecommerce.sale.common.exceptions.DomainException;
 import com.ecommerce.sale.common.vo.ProductSku;
 import com.ecommerce.sale.common.vo.Quantity;
 import com.ecommerce.sale.common.vo.UserId;
@@ -69,7 +70,7 @@ class CartService implements CartApi {
         var saleSnap = saleApi.getSaleItemDetail(request.flashSaleId());
 
         if (!saleSnap.isLive())
-            throw new IllegalStateException("Cannot create cart for incoming request. Reason flash not active");
+            throw new DomainException("Cannot create cart for incoming request. Reason flash not active");
 
         var inventorySnap = inventoryApi.getInventorySnap(request.flashSaleId());
 
