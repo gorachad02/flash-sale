@@ -20,8 +20,8 @@ CREATE INDEX idx_flash_sale_products_status on flash_sale_products(status);
 
 CREATE TABLE flash_sale_inventory (
     id BIGINT NOT NULL PRIMARY KEY,
-    flash_sale_id BIGINT NOT NULL UNIQUE REFERENCES flash_Sale_products(id),
-    product_sku BIGINT NOT NULL UNIQUE,
+    flash_sale_id BIGINT NOT NULL,
+    product_sku BIGINT NOT NULL,
     status TEXT NOT NULL,
     total INT NOT NULL,
     sold INT NOT NULL,
@@ -34,7 +34,7 @@ CREATE INDEX idx_flash_sale_inventory_status ON flash_sale_inventory (status);
 
 CREATE TABLE flash_sale_orders (
     id BIGINT NOT NULL PRIMARY KEY,
-    flash_sale_id BIGINT NOT NULL REFERENCES flash_sale_products(id),
+    flash_sale_id BIGINT NOT NULL,
     user_id UUID NOT NULL UNIQUE,
     quantity INT NOT NULL,
     final_price DECIMAL NOT NULL,
