@@ -2,6 +2,7 @@ package com.ecommerce.sale.orders;
 
 
 import com.ecommerce.sale.common.UserContext;
+import com.ecommerce.sale.orders.domain.OrderId;
 import com.ecommerce.sale.orders.dto.OrderResponse;
 import com.ecommerce.sale.orders.dto.OrderResult;
 import com.ecommerce.sale.common.vo.UserId;
@@ -30,7 +31,7 @@ class OrderController {
     @GetMapping("order/{orderId}")
     @ResponseStatus(HttpStatus.OK)
     public OrderResponse getOrder(@PathVariable @NotNull long orderId) {
-        return orderService.getOrderDetails(orderId);
+        return orderService.getOrderDetails(new OrderId(orderId), new UserId(userContext.getCurrentUserId()));
     }
 
     @PostMapping("/order/{flashSaleId}")

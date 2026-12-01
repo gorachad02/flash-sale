@@ -55,8 +55,9 @@ class OrderService {
         return toOrderResponse(orderRepository.save(newOrder));
     }
 
-    public OrderResponse getOrderDetails(Long orderId) {
-        return cacheManager.findByOrderId(orderId).orElseThrow(() -> orderNotFound("order id", orderId));
+    public OrderResponse getOrderDetails(OrderId orderId, UserId userId) {
+        return cacheManager.findByOrderIdAndUserId(orderId, userId)
+                           .orElseThrow(() -> orderNotFound("order id", orderId.value()));
     }
 
     

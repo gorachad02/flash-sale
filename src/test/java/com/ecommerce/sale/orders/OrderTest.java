@@ -79,7 +79,7 @@ class OrderTest {
                               new Money(BigDecimal.valueOf(600)),
                               0L);
 
-        when(orderRepository.findById(new OrderId(orderId))).thenReturn(Optional.of(order));
+        when(orderRepository.findByIdAndUserId(new OrderId(orderId), new UserId(userId))).thenReturn(Optional.of(order));
 
         mockMvc.perform(get("/api/v1/order/{orderId}", orderId)
                                 .with(jwt().jwt(jwt -> jwt.subject(userId.toString()))))

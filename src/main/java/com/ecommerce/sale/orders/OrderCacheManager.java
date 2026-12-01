@@ -1,5 +1,6 @@
 package com.ecommerce.sale.orders;
 
+import com.ecommerce.sale.common.vo.UserId;
 import com.ecommerce.sale.orders.OrderService.OrderStateChanged;
 import com.ecommerce.sale.orders.domain.Order;
 import com.ecommerce.sale.orders.domain.OrderId;
@@ -22,9 +23,9 @@ class OrderCacheManager {
         this.cacheManager = cacheManager;
     }
 
-    @Cacheable(value = "orderResponse", key = "#orderId", unless="#result == null")
-    public Optional<OrderResponse> findByOrderId(Long orderId) {
-        return orderRepository.findById(new OrderId(orderId)).map(OrderCacheManager::toOrderResponse);
+    @Cacheable(value = "orderResponse", key = "#orderId.value() + ':' + #userId.value()", unless="#result == null")
+    public Optional<OrderResponse> findByOrderIdAndUserId(OrderId orderId, UserId userId) {
+        return orderRepository.findByIdAndUserId(orderId, userId).map(OrderCacheManager::toOrderResponse);
     }
 
     @ApplicationModuleListener
