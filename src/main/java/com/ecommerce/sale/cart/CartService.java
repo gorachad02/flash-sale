@@ -70,7 +70,7 @@ class CartService implements CartApi {
         var saleSnap = saleApi.getSaleItemDetail(request.flashSaleId());
 
         if (!saleSnap.isLive())
-            throw new DomainException("Cannot create cart for incoming request. Reason flash not active");
+            throw new DomainException("Cannot create cart for incoming request. Reason flash sale is not live");
 
         var inventorySnap = inventoryApi.getInventorySnap(request.flashSaleId());
 

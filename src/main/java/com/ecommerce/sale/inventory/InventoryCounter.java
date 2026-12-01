@@ -94,6 +94,12 @@ class InventoryCounter {
         return new Quantity(Integer.parseInt(sold));
     }
 
+    public Quantity getTotalCount(InventoryId inventoryId){
+        String total = redisInventory.opsForValue().get(genTotalKey(inventoryId));
+        nullCheck("Flash sale total count", total);
+        return new Quantity(Integer.parseInt(total));
+    }
+
     void closeCounter(InventoryId inventoryId){
         List<String> keys = Arrays.asList(
                 genTotalKey(inventoryId),
