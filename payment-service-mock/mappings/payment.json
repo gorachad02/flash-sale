@@ -31,6 +31,9 @@
             "status": "SUCCESSFUL",
             "timestamp": "{{now}}"
         },
+        "transformers": [
+            "response-template"
+        ],
         "fixedDelayMilliseconds": 2000,
         "delayDistribution": {
             "type": "uniform",

@@ -6,6 +6,8 @@ import static com.ecommerce.sale.orders.domain.OrderNotFoundException.orderNotFo
 import com.ecommerce.sale.cart.api.CartApi;
 import com.ecommerce.sale.common.vo.UserId;
 import com.ecommerce.sale.flashSale.api.SaleApi;
+import com.ecommerce.sale.orders.api.OrderApi;
+import com.ecommerce.sale.orders.api.OrderSnap;
 import com.ecommerce.sale.orders.domain.Order;
 import com.ecommerce.sale.orders.domain.OrderId;
 import com.ecommerce.sale.orders.domain.events.OrderCancelledEvent;
@@ -25,7 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
-class OrderService {
+class OrderService implements OrderApi {
 
     private static final Logger log = LoggerFactory.getLogger(OrderService.class);
     private final OrderRepository orderRepository;
@@ -99,5 +101,12 @@ class OrderService {
         return new Accepted(orderId);
     }
 
-    record OrderStateChanged(Long orderId,UserId userId ,Instant instant){}
+    @Override
+    public OrderSnap getOrderSnap(Long orderId, UserId userId) {
+        return orderRepository.findByIdAndUserId(new OrderId(orderId), userId)
+                              .map(order -> new OrderSnap(orderId, order.getUserId(), order.getFinalPrice()))
+                              .orElseThrow(() -> orderNotFound("order id", orderId));
+    }
+
+    record OrderStateChanged(Long orderId, UserId userId, Instant instant){}
 }
